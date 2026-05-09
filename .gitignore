@@ -1,0 +1,14 @@
+# Derleme çıktıları
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# IDE (Visual Studio / VS Code) dosyaları
+.vs/
+out/
+build/
+bin/
+.vscode/
+*.dll
