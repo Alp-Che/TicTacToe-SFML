@@ -21,7 +21,13 @@ private:
     const Graphic& m_graphic; 
     
     // Grid görselini tutacak çerçeve (Sprite)
-    sf::Sprite m_gridSprite; 
+    //X ve O için çerçevelerimiz
+    sf::Sprite m_gridSprite;
+    sf::Sprite m_xSprite;
+    sf::Sprite m_oSprite;
+    
+    // Sıranın kimde olduğunu tutan değişken 
+    Cell m_currentPlayer = Cell::X;
     
     // Arka plandaki 3x3 matrix
     Cell m_matrix[3][3];      
@@ -31,6 +37,6 @@ private:
     const int m_borderKalinlik = 22;       // Dış çerçeve kalınlığı
     const int m_cellSize = 140;         // X ve O alanları
     const int m_lineKalinlik = 20;         // Ara çizgiler
-    
+
    
 };
