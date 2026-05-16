@@ -4,8 +4,22 @@
 Graphic::Graphic() {
     //ilk değer etiket(isim) ikinci değer konumu.
     loadTexture("grid", "assets/Grid.png");
+
     loadTexture("x", "assets/X.png");
     loadTexture("o", "assets/O.png");
+
+    loadTexture("logo","assets/Logo.png");
+
+    loadTexture("exit_button1","assets/Exit_1.png");
+    loadTexture("exit_button2","assets/Exit_2.png");
+    
+    loadTexture("play_button1","assets/Play_1.png");
+    loadTexture("play_button2","assets/Play_2.png");
+
+    loadTexture("settings_button1","assets/Settings_1.png");
+    loadTexture("settings_button2","assets/Settings_2.png");
+
+    
 
     
 }

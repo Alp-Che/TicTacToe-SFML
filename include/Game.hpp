@@ -2,6 +2,12 @@
 #include <SFML/Graphics.hpp>
 #include "Graphic.hpp"
 #include "Board.hpp"
+#include "Menu.hpp"
+
+enum class GameState {
+    MainMenu,
+    Playing
+};
 
 class Game {
 public:
@@ -19,4 +25,8 @@ private:
     // Oyunun sahip olduğu temel nesneler
     Graphic m_graphic; 
     Board m_board;     
+    Menu m_menu;
+
+    //şu an hangi menüdeyiz?
+    GameState m_currentState;
 };
