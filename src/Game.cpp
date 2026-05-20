@@ -24,8 +24,6 @@ void Game::run() {
 
 //GİRDİ KONTROLÜ: Mouse ve Klavye hareketlerini yakalar
 void Game::processEvents() {
-    
-
     while (const std::optional event = m_window.pollEvent()) {
         
         // Çarpı tuşuna basılırsa pencereyi kapat
@@ -33,28 +31,29 @@ void Game::processEvents() {
             m_window.close();
         }
 
-        // Eğer mouse'a tıklandıysa
+        // Eğer fare hareket edip butonun üstünde durursa
+        if (const auto* mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+            if (m_currentState == GameState::MainMenu) {
+                m_menu.updateHover(mouseMoved->position);
+            }
+        }
+
+        // fare tıklanırsa
         if (const auto* mouseButton = event->getIf<sf::Event::MouseButtonPressed>()) {
             if (mouseButton->button == sf::Mouse::Button::Left) {
-                // Tıklanan piksel koordinatını Boardda işaretle
-               // 1. Eğer menüdeysek, tıklamayı menüye gönder
+                
+                // Menüdeysek
                 if (m_currentState == GameState::MainMenu) {
-                    
                     MenuResult result = m_menu.handleInput(mouseButton->position);
                     
-                    // Menüden gelen cevaba göre aksiyon al
                     if (result == MenuResult::Play) {
-                        // Play'e basıldı! (Şimdilik direkt oyuna atıyoruz, 
-                        // ileride buraya Mod Seçim ekranını bağlayacağız)
                         m_currentState = GameState::Playing; 
                     } 
                     else if (result == MenuResult::Exit) {
-                        // Exit'e basıldı, oyunu kapat!
                         m_window.close();
                     }
-                    // Settings butonuna basılırsa şimdilik hiçbir şey yapma
                 } 
-                // 2. Eğer oyundaysak, tıklamayı tahtaya gönder
+                // Oyundaysak
                 else if (m_currentState == GameState::Playing) {
                     m_board.handleInput(mouseButton->position);
                 }
@@ -68,7 +67,7 @@ void Game::update() {
     
 }
 
-// 5. ÇİZİM: Her saniye 60 kere ekranı silip baştan çizer
+//ÇİZİM: Her saniye 60 kere ekranı silip baştan çizer
 void Game::render() {
     m_window.clear(sf::Color::Black); // Önceki kareyi temizle (Beyaz arka plan)
     

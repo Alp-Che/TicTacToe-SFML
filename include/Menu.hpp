@@ -2,38 +2,26 @@
 #include <SFML/Graphics.hpp>
 #include "Graphic.hpp"
 
-// Menüden çıkacak sonuçlar
-enum class MenuResult { 
-    None,  
-    Play, 
-    Settings, 
-    Exit 
-};
+enum class MenuResult { None, Play, Settings, Exit };
 
 class Menu {
 public:
     Menu(const Graphic& graphic);
-    
-    // Tıklamayı algılayıp sonucu döndürecek
     MenuResult handleInput(sf::Vector2i mousePos); 
-    
+    void updateHover(sf::Vector2i mousePos); 
     void draw(sf::RenderWindow& window) const;
 
 private:
     const Graphic& m_graphic;
 
-    // görseller
     sf::Sprite m_logoSprite;
-    
-    sf::Sprite m_playBtn;
-    sf::Sprite m_playBtnClk;
+    sf::Sprite m_playBtn;      
+    sf::Sprite m_settingsBtn;  
+    sf::Sprite m_exitBtn;      
 
-    sf::Sprite m_settingsBtn;
-    sf::Sprite m_settingsBtnClk;
+    sf::Vector2f m_playPos;
+    sf::Vector2f m_settingsPos;
+    sf::Vector2f m_exitPos;
 
-    sf::Sprite m_exitBtn;
-    sf::Sprite m_exitBtnClk;
-
-    // Butonları ortalamak için ekran boyutu. 
     const float m_screenWidth = 800.f;
 };
