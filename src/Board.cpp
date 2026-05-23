@@ -1,6 +1,7 @@
 #include "Board.hpp"
 #include <iostream>
 
+
 // YAPICI (Constructor)
 Board::Board(const Graphic& graphic) 
     : m_graphic(graphic), 

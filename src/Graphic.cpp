@@ -6,7 +6,10 @@ Graphic::Graphic() {
     loadTexture("grid", "assets/Grid.png");
 
     loadTexture("x", "assets/X.png");
+
     loadTexture("o", "assets/O.png");
+
+    
 
     loadTexture("logo","assets/Logo.png");
 
@@ -19,7 +22,19 @@ Graphic::Graphic() {
     loadTexture("settings_button1","assets/Settings_1.png");
     loadTexture("settings_button2","assets/Settings_2.png");
 
+
+
+    loadTexture("normal_1", "assets/NormalMode_1.png");
+    loadTexture("normal_2", "assets/NormalMode_2.png");
     
+    loadTexture("impossible_1", "assets/ImpossibleMode_1.png");
+    loadTexture("impossible_2", "assets/ImpossibleMode_2.png");
+    
+    loadTexture("ghost_1", "assets/GhostMode_1.png"); 
+    loadTexture("ghost_2", "assets/GhostMode_2.png"); 
+    
+    loadTexture("playfriend_1", "assets/PlayFriend_1.png");
+    loadTexture("playfriend_2", "assets/PlayFriend_2.png");
 
     
 }

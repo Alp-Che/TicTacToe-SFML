@@ -3,10 +3,18 @@
 #include "Graphic.hpp"
 #include "Board.hpp"
 #include "Menu.hpp"
+#include "ModeMenu.hpp"
 
+//hangi ekranda kontrollü için
 enum class GameState {
     MainMenu,
+    ModeMenu,
     Playing
+};
+
+//hangi modda kontrolü için
+enum class SelectedMode {
+    None, Normal, Impossible, Ghost, PlayFriend
 };
 
 class Game {
@@ -26,7 +34,11 @@ private:
     Graphic m_graphic; 
     Board m_board;     
     Menu m_menu;
+    ModeMenu m_modeMenu; 
 
     //şu an hangi menüdeyiz?
     GameState m_currentState;
+
+    //şu an hangi moddayız?
+    SelectedMode m_currentMode;
 };

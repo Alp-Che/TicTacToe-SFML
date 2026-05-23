@@ -7,7 +7,9 @@ Game::Game()
       m_graphic(),          // Kütüphaneciyi oluştur (Resimleri yükler)
       m_board(m_graphic),    // Tahtayı oluştur (Kütüphaneciyi tahtaya bağlar)
       m_menu(m_graphic),            // Menüyü başlat
-      m_currentState(GameState::MainMenu)
+      m_modeMenu(m_graphic),        // Modu başlat
+      m_currentState(GameState::MainMenu),
+      m_currentMode(SelectedMode::None)
 {
     //60 fps ile dosyayı çalıştır
     m_window.setFramerateLimit(60);
@@ -36,24 +38,44 @@ void Game::processEvents() {
             if (m_currentState == GameState::MainMenu) {
                 m_menu.updateHover(mouseMoved->position);
             }
+            // YENİ EK: Oyun ModeMenu ekranındayken de fare hareketini menüye bildir
+            else if (m_currentState == GameState::ModeMenu) {
+                m_modeMenu.updateHover(mouseMoved->position);
+            }
         }
 
         // fare tıklanırsa
         if (const auto* mouseButton = event->getIf<sf::Event::MouseButtonPressed>()) {
             if (mouseButton->button == sf::Mouse::Button::Left) {
                 
-                // Menüdeysek
+                // Ana menüdeysek
                 if (m_currentState == GameState::MainMenu) {
                     MenuResult result = m_menu.handleInput(mouseButton->position);
                     
                     if (result == MenuResult::Play) {
-                        m_currentState = GameState::Playing; 
+                        m_currentState = GameState::ModeMenu; // Play'e basınca mod seçimine git
                     } 
                     else if (result == MenuResult::Exit) {
                         m_window.close();
                     }
                 } 
-                // Oyundaysak
+                //Mod menüsündeysek
+                else if (m_currentState == GameState::ModeMenu) {
+                    ModeResult result = m_modeMenu.handleInput(mouseButton->position);
+                    
+                    if (result != ModeResult::None) {
+                        
+                        // Seçilen modu hafızaya al
+                        if (result == ModeResult::Normal) m_currentMode = SelectedMode::Normal;
+                        if (result == ModeResult::Impossible) m_currentMode = SelectedMode::Impossible;
+                        if (result == ModeResult::Ghost) m_currentMode = SelectedMode::Ghost;
+                        if (result == ModeResult::PlayFriend) m_currentMode = SelectedMode::PlayFriend;
+                        
+                        // Oyuna geçiş yap
+                        m_currentState = GameState::Playing;
+                    }
+                }
+                // --- OYUNDAYSAK ---
                 else if (m_currentState == GameState::Playing) {
                     m_board.handleInput(mouseButton->position);
                 }
@@ -61,6 +83,9 @@ void Game::processEvents() {
         }
     }
 }
+                    
+                    
+
 
 //GÜNCELLEME: kimin kazandığı nurdan kontrol edilcek.(üç tane yan yana mı? tarzı sorular)
 void Game::update() {
@@ -75,6 +100,9 @@ void Game::render() {
     if (m_currentState == GameState::MainMenu) {
         m_menu.draw(m_window);
     } 
+    else if (m_currentState == GameState::ModeMenu) {
+        m_modeMenu.draw(m_window); // Mod butonlarını ekrana basan satır
+    }
     else if (m_currentState == GameState::Playing) {
         m_board.draw(m_window);
     }

@@ -37,6 +37,4 @@ private:
     const int m_borderKalinlik = 22;       // Dış çerçeve kalınlığı
     const int m_cellSize = 140;         // X ve O alanları
     const int m_lineKalinlik = 20;         // Ara çizgiler
-
-   
 };

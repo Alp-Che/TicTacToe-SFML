@@ -19,3 +19,4 @@ private:
     //const std::string& name = resme takılcak etiketin ismi    const std::string& filename = adresi
     void loadTexture(const std::string& name, const std::string& filename);
 };
+

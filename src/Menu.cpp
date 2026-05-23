@@ -3,9 +3,9 @@
 Menu::Menu(const Graphic& graphic) 
     : m_graphic(graphic),
       m_logoSprite(graphic.getTexture("logo")),
-      m_playBtn(graphic.getTexture("play_button1")),         // İlk resmi koy
-      m_settingsBtn(graphic.getTexture("settings_button1")), // İlk resmi koy
-      m_exitBtn(graphic.getTexture("exit_button1"))          // İlk resmi koy
+      m_playBtn(graphic.getTexture("play_button1")),         
+      m_settingsBtn(graphic.getTexture("settings_button1")), 
+      m_exitBtn(graphic.getTexture("exit_button1"))          
 {
     float logoY = 100.f;
     float logoX = (m_screenWidth - m_logoSprite.getGlobalBounds().size.x) / 2.0f;
@@ -32,7 +32,7 @@ void Menu::updateHover(sf::Vector2i mousePos) {
     sf::FloatRect exitBounds(m_exitPos, m_exitBtn.getLocalBounds().size);
     // --- PLAY BUTONU KONTROLÜ ---
     if (playBounds.contains(mouseFloat)) {
-        // Çerçevenin içindeki resmi 2. resimle değiştir ve 1 piksel aşağı kaydır
+        // Çerçevenin içindeki resmi 2. resimle değiştir ve 2 piksel aşağı kaydır
         m_playBtn.setTexture(m_graphic.getTexture("play_button2")); 
         m_playBtn.setPosition({m_playPos.x, m_playPos.y + 2.f});
     } else {
@@ -41,7 +41,7 @@ void Menu::updateHover(sf::Vector2i mousePos) {
         m_playBtn.setPosition(m_playPos);
     }
 
-    // --- SETTINGS BUTONU KONTROLÜ ---
+    //ETTINGS BUTONU KONTROLÜ
     if (settingsBounds.contains(mouseFloat)) {
         m_settingsBtn.setTexture(m_graphic.getTexture("settings_button2"));
         m_settingsBtn.setPosition({m_settingsPos.x, m_settingsPos.y + 2.f});
@@ -50,7 +50,7 @@ void Menu::updateHover(sf::Vector2i mousePos) {
         m_settingsBtn.setPosition(m_settingsPos);
     }
 
-    // --- EXIT BUTONU KONTROLÜ ---
+    // EXIT BUTONU KONTROLÜ
     if (exitBounds.contains(mouseFloat)) {
         m_exitBtn.setTexture(m_graphic.getTexture("exit_button2"));
         m_exitBtn.setPosition({m_exitPos.x, m_exitPos.y + 2.f});
