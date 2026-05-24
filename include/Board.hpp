@@ -2,6 +2,12 @@
 #include <SFML/Graphics.hpp>
 #include "Graphic.hpp"
 
+
+//hangi modda kontrolü için
+enum class SelectedMode {
+    None, Normal, Impossible, Ghost, PlayFriend
+};
+
 // Hücrelerin alabileceği 3 durumu tanımlıyoruz
 enum class Cell { Empty, X, O };
 
@@ -15,6 +21,14 @@ public:
     
     // Ekrana çizim yapacak fonksiyon
     void draw(sf::RenderWindow& window) const;
+
+    // YENİ EK: Oyun modunu Board'a bildirmek için eklendi
+    void setGameMode(SelectedMode mode) { m_gameMode = mode; }
+
+    // Core Game Logic & AI Setup
+    Cell checkWinner() const;
+    bool isBoardFull() const;
+    void makeNormalAIMove();
 
 private:
     // Graphic sınıfına referans
@@ -31,6 +45,9 @@ private:
     
     // Arka plandaki 3x3 matrix
     Cell m_matrix[3][3];      
+
+    //Seçilen modu burada saklayacağız
+    SelectedMode m_gameMode = SelectedMode::None;
 
     const float m_gridXeUzaklik = 148.f;  // Ekrandan uzaklık (X)
     const float m_gridYyeUzaklik = 148.f;  // Ekrandan uzaklık (Y)

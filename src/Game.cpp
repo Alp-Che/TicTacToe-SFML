@@ -1,6 +1,5 @@
 #include "Game.hpp"
 
-
 //YAPICI
 Game::Game()
     : m_window(sf::VideoMode({800, 800}), "Tic-Tac-Toe"), // 800x800 pencere
@@ -38,7 +37,7 @@ void Game::processEvents() {
             if (m_currentState == GameState::MainMenu) {
                 m_menu.updateHover(mouseMoved->position);
             }
-            // YENİ EK: Oyun ModeMenu ekranındayken de fare hareketini menüye bildir
+            // Oyun ModeMenu ekranındayken de fare hareketini menüye bildir
             else if (m_currentState == GameState::ModeMenu) {
                 m_modeMenu.updateHover(mouseMoved->position);
             }
@@ -71,6 +70,10 @@ void Game::processEvents() {
                         if (result == ModeResult::Ghost) m_currentMode = SelectedMode::Ghost;
                         if (result == ModeResult::PlayFriend) m_currentMode = SelectedMode::PlayFriend;
                         
+                        
+                        // Seçtiğin modu Boarda bildiriyoruz 
+                        m_board.setGameMode(m_currentMode);
+
                         // Oyuna geçiş yap
                         m_currentState = GameState::Playing;
                     }
@@ -83,9 +86,6 @@ void Game::processEvents() {
         }
     }
 }
-                    
-                    
-
 
 //GÜNCELLEME: kimin kazandığı nurdan kontrol edilcek.(üç tane yan yana mı? tarzı sorular)
 void Game::update() {

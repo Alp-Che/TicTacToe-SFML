@@ -1,6 +1,7 @@
 #include "Board.hpp"
 #include <iostream>
-
+#include <cstdlib> // Yapay zekanın rastgele seçim yapabilmesi için eklendi
+#include <ctime>   // Rastgeleliği her oyunda farklı kılmak (zamana bağlamak) için eklendi
 
 // YAPICI (Constructor)
 Board::Board(const Graphic& graphic) 
@@ -8,9 +9,9 @@ Board::Board(const Graphic& graphic)
       m_gridSprite(graphic.getTexture("grid")), 
       m_xSprite(graphic.getTexture("x")),     
       m_oSprite(graphic.getTexture("o"))
-
-      
 {
+    //Yapay zeka için rastgele sayı üreticiyi başlat
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
 
     m_xSprite.setScale({2.0f, 2.0f}); 
     m_oSprite.setScale({2.0f, 2.0f});
@@ -22,6 +23,73 @@ Board::Board(const Graphic& graphic)
         }
     }
     m_currentPlayer = Cell::X; // Oyuna X başlasın
+}
+
+//Herhangi bir oyuncunun kazanıp kazanmadığını kontrol eden fonksiyon
+Cell Board::checkWinner() const {
+    // YENİ: Satırları ve sütunları kontrol et
+    for (int i = 0; i < 3; ++i) {
+        if (m_matrix[i][0] != Cell::Empty && m_matrix[i][0] == m_matrix[i][1] && m_matrix[i][1] == m_matrix[i][2]) return m_matrix[i][0];
+        if (m_matrix[0][i] != Cell::Empty && m_matrix[0][i] == m_matrix[1][i] && m_matrix[1][i] == m_matrix[2][i]) return m_matrix[0][i];
+    }
+    // YENİ: Çaprazları kontrol et
+    if (m_matrix[0][0] != Cell::Empty && m_matrix[0][0] == m_matrix[1][1] && m_matrix[1][1] == m_matrix[2][2]) return m_matrix[0][0];
+    if (m_matrix[0][2] != Cell::Empty && m_matrix[0][2] == m_matrix[1][1] && m_matrix[1][1] == m_matrix[2][0]) return m_matrix[0][2];
+    
+    return Cell::Empty;
+}
+
+//Oyun tahtası tamamen doldu mu? (Beraberlik durumu için)
+bool Board::isBoardFull() const {
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            if (m_matrix[i][j] == Cell::Empty) return false;
+        }
+    }
+    return true;
+}
+
+//Normal Mod için Yapay Zeka Mantığı
+void Board::makeNormalAIMove() {
+    if (isBoardFull()) return;
+
+    // Adım 1 - Eğer oyuncunun (X) kazanacağı bir hamle varsa, araya gir ve o boşluğu doldurarak engelle
+    for (int r = 0; r < 3; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            if (m_matrix[r][c] == Cell::Empty) {
+                m_matrix[r][c] = Cell::X; // X'in oraya oynadığını hayal et (simülasyon)
+                if (checkWinner() == Cell::X) {
+                    m_matrix[r][c] = Cell::O; // Eğer X kazanıyorsa, hemen O koyarak engelle!
+                    m_currentPlayer = Cell::X;
+                    return;
+                }
+                m_matrix[r][c] = Cell::Empty; //Tehlike yoksa hayal etmeyi bırak, eski haline döndür
+            }
+        }
+    }
+
+    //Adım 2 - Eğer engellenecek bir durum yoksa, boş yerlerden rastgele birini seç
+    int emptyCount = 0;
+    sf::Vector2i emptyCells[9];
+    
+    //Tahtadaki tüm boş yerleri bir listeye topla
+    for (int r = 0; r < 3; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            if (m_matrix[r][c] == Cell::Empty) {
+                emptyCells[emptyCount] = {r, c};
+                emptyCount++;
+            }
+        }
+    }
+
+    //Toplanan boş yerler arasından rastgele birine hamle yap
+    if (emptyCount > 0) {
+        int randomIndex = std::rand() % emptyCount;
+        int r = emptyCells[randomIndex].x;
+        int c = emptyCells[randomIndex].y;
+        m_matrix[r][c] = Cell::O;
+        m_currentPlayer = Cell::X;
+    }
 }
 
 // TIKLAMA MANTIĞI
@@ -44,6 +112,9 @@ void Board::handleInput(sf::Vector2i mousePos) {
     int modX = adjustedX % stepSize;
     int modY = adjustedY % stepSize;
 
+    //Çizgiye tıklanırsa işlemi direkt iptal et. (Bunu eklemezsek modX ve modY boşuna hesaplanmış oluyordu)
+    if (modX > m_cellSize || modY > m_cellSize) return;
+
     if (col >= 0 && col < 3 && row >= 0 && row < 3) {
         // HÜCRE BOŞ MU KONTROLÜ
         if (m_matrix[row][col] == Cell::Empty) {
@@ -59,10 +130,14 @@ void Board::handleInput(sf::Vector2i mousePos) {
                 m_currentPlayer = Cell::X;
             }
 
-        std::cout << "Hamle yapildi. Sira diger oyuncuda." << std::endl;
+            std::cout << "Hamle yapildi. Sira diger oyuncuda." << std::endl;
+
+            //Eğer Normal Mod seçiliyse, oyun henüz bitmediyse ve sıra O'ya (yapay zeka) geçtiyse AI hamlesini otomatik yap
+            if (m_gameMode == SelectedMode::Normal && m_currentPlayer == Cell::O && checkWinner() == Cell::Empty && !isBoardFull()) {
+                makeNormalAIMove();
+            }
         }
     }
-
 }
 
 void Board::draw(sf::RenderWindow& window) const {

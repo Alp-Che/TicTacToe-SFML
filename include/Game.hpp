@@ -12,11 +12,6 @@ enum class GameState {
     Playing
 };
 
-//hangi modda kontrolü için
-enum class SelectedMode {
-    None, Normal, Impossible, Ghost, PlayFriend
-};
-
 class Game {
 public:
     Game(); // Pencereyi ve diğer sınıfları başlatacak
