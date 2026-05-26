@@ -1,20 +1,33 @@
 #include "Board.hpp"
 #include <iostream>
-#include <cstdlib> // Yapay zekanın rastgele seçim yapabilmesi için eklendi
-#include <ctime>   // Rastgeleliği her oyunda farklı kılmak (zamana bağlamak) için eklendi
+#include <cstdlib> // YENİ: Yapay zekanın rastgele seçim yapabilmesi için eklendi
+#include <ctime>   // YENİ: Rastgeleliği her oyunda farklı kılmak (zamana bağlamak) için eklendi
 
 // YAPICI (Constructor)
 Board::Board(const Graphic& graphic) 
     : m_graphic(graphic), 
       m_gridSprite(graphic.getTexture("grid")), 
       m_xSprite(graphic.getTexture("x")),     
-      m_oSprite(graphic.getTexture("o"))
+      m_oSprite(graphic.getTexture("o")),
+      m_backBtn(graphic.getTexture("back_1")), // YENİ: Back butonunu ilk texture ile başlat
+      m_gameOverText(graphic.getFont("main_font")) // YENİ: SFML 3 gereği yazıyı doğarken fontla başlatıyoruz
 {
-    //Yapay zeka için rastgele sayı üreticiyi başlat
+    // Yapay zeka için rastgele sayı üreticiyi başlat
     std::srand(static_cast<unsigned>(std::time(nullptr)));
 
     m_xSprite.setScale({2.0f, 2.0f}); 
     m_oSprite.setScale({2.0f, 2.0f});
+
+    // Back butonunu sol üst köşeye yerleştiriyoruz
+    m_backBtn.setScale({1.5f, 1.5f});
+    m_backPos = {20.f, 20.f};
+    m_backBtn.setPosition(m_backPos);
+
+    // Game Over yazısını hazırlıyoruz
+    m_gameOverText.setCharacterSize(50);
+    m_gameOverText.setFillColor(sf::Color::White);
+    m_gameOverText.setOutlineColor(sf::Color::Black);
+    m_gameOverText.setOutlineThickness(3.f);
 
     //matristeki değerleri sıfırlıyor.
     for (int i = 0; i < 3; ++i) {
@@ -25,7 +38,7 @@ Board::Board(const Graphic& graphic)
     m_currentPlayer = Cell::X; // Oyuna X başlasın
 }
 
-//Herhangi bir oyuncunun kazanıp kazanmadığını kontrol eden fonksiyon
+// Herhangi bir oyuncunun kazanıp kazanmadığını kontrol eden fonksiyon
 Cell Board::checkWinner() const {
     // YENİ: Satırları ve sütunları kontrol et
     for (int i = 0; i < 3; ++i) {
@@ -39,7 +52,7 @@ Cell Board::checkWinner() const {
     return Cell::Empty;
 }
 
-//Oyun tahtası tamamen doldu mu? (Beraberlik durumu için)
+// Oyun tahtası tamamen doldu mu? (Beraberlik durumu için)
 bool Board::isBoardFull() const {
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
@@ -49,30 +62,30 @@ bool Board::isBoardFull() const {
     return true;
 }
 
-//Normal Mod için Yapay Zeka Mantığı
+// Normal Mod için Yapay Zeka Mantığı
 void Board::makeNormalAIMove() {
     if (isBoardFull()) return;
 
-    // Adım 1 - Eğer oyuncunun (X) kazanacağı bir hamle varsa, araya gir ve o boşluğu doldurarak engelle
+    // YENİ: Adım 1 - Eğer oyuncunun (X) kazanacağı bir hamle varsa, araya gir ve o boşluğu doldurarak engelle
     for (int r = 0; r < 3; ++r) {
         for (int c = 0; c < 3; ++c) {
             if (m_matrix[r][c] == Cell::Empty) {
-                m_matrix[r][c] = Cell::X; // X'in oraya oynadığını hayal et (simülasyon)
+                m_matrix[r][c] = Cell::X; // YENİ: X'in oraya oynadığını hayal et (simülasyon)
                 if (checkWinner() == Cell::X) {
-                    m_matrix[r][c] = Cell::O; // Eğer X kazanıyorsa, hemen O koyarak engelle!
+                    m_matrix[r][c] = Cell::O; // YENİ: Eğer X kazanıyorsa, hemen O koyarak engelle!
                     m_currentPlayer = Cell::X;
                     return;
                 }
-                m_matrix[r][c] = Cell::Empty; //Tehlike yoksa hayal etmeyi bırak, eski haline döndür
+                m_matrix[r][c] = Cell::Empty; // YENİ: Tehlike yoksa hayal etmeyi bırak, eski haline döndür
             }
         }
     }
 
-    //Adım 2 - Eğer engellenecek bir durum yoksa, boş yerlerden rastgele birini seç
+    // Adım 2 - Eğer engellenecek bir durum yoksa, boş yerlerden rastgele birini seç
     int emptyCount = 0;
     sf::Vector2i emptyCells[9];
     
-    //Tahtadaki tüm boş yerleri bir listeye topla
+    // Tahtadaki tüm boş yerleri bir listeye topla
     for (int r = 0; r < 3; ++r) {
         for (int c = 0; c < 3; ++c) {
             if (m_matrix[r][c] == Cell::Empty) {
@@ -82,7 +95,7 @@ void Board::makeNormalAIMove() {
         }
     }
 
-    //Toplanan boş yerler arasından rastgele birine hamle yap
+    //  Toplanan boş yerler arasından rastgele birine hamle yap
     if (emptyCount > 0) {
         int randomIndex = std::rand() % emptyCount;
         int r = emptyCells[randomIndex].x;
@@ -92,14 +105,35 @@ void Board::makeNormalAIMove() {
     }
 }
 
-// TIKLAMA MANTIĞI
-void Board::handleInput(sf::Vector2i mousePos) {
+// Back butonu için animasyon kontrolü
+void Board::updateHover(sf::Vector2i mousePos) {
+    sf::Vector2f mouseFloat(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
+    sf::FloatRect backBounds(m_backPos, m_backBtn.getGlobalBounds().size);
+
+    if (backBounds.contains(mouseFloat)) {
+        m_backBtn.setTexture(m_graphic.getTexture("back_2")); 
+        m_backBtn.setPosition({m_backPos.x, m_backPos.y + 2.f});
+    } else {
+        m_backBtn.setTexture(m_graphic.getTexture("back_1")); 
+        m_backBtn.setPosition(m_backPos);
+    }
+}
+
+// TIKLAMA MANTIĞI (YENİ: Artık BoardResult dönüyor)
+BoardResult Board::handleInput(sf::Vector2i mousePos) {
+    sf::Vector2f mouseFloat(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
+    
+    //: Önce Back butonuna basılmış mı diye kontrol et
+    if (m_backBtn.getGlobalBounds().contains(mouseFloat)) {
+        return BoardResult::Back;
+    }
+
     //gridde uygun yere tıklamayı ayarlamak için Farenin pozisyonundan ekran boşluğunu ve dış border'ı çıkar.
     int adjustedX = mousePos.x - static_cast<int>(m_gridXeUzaklik) - m_borderKalinlik;
     int adjustedY = mousePos.y - static_cast<int>(m_gridYyeUzaklik) - m_borderKalinlik;
 
     // Fare dış boşluklara veya dış border'a tıklandıysa iptal et
-    if (adjustedX < 0 || adjustedY < 0) return;
+    if (adjustedX < 0 || adjustedY < 0) return BoardResult::None;
 
     //Bir hücrenin toplam alanı (Hücre + Sağındaki çizgi) 
     int stepSize = m_cellSize + m_lineKalinlik;
@@ -112,8 +146,8 @@ void Board::handleInput(sf::Vector2i mousePos) {
     int modX = adjustedX % stepSize;
     int modY = adjustedY % stepSize;
 
-    //Çizgiye tıklanırsa işlemi direkt iptal et. (Bunu eklemezsek modX ve modY boşuna hesaplanmış oluyordu)
-    if (modX > m_cellSize || modY > m_cellSize) return;
+    // Çizgiye tıklanırsa işlemi direkt iptal et. (Bunu eklemezsek modX ve modY boşuna hesaplanmış oluyordu)
+    if (modX > m_cellSize || modY > m_cellSize) return BoardResult::None;
 
     if (col >= 0 && col < 3 && row >= 0 && row < 3) {
         // HÜCRE BOŞ MU KONTROLÜ
@@ -132,16 +166,53 @@ void Board::handleInput(sf::Vector2i mousePos) {
 
             std::cout << "Hamle yapildi. Sira diger oyuncuda." << std::endl;
 
-            //Eğer Normal Mod seçiliyse, oyun henüz bitmediyse ve sıra O'ya (yapay zeka) geçtiyse AI hamlesini otomatik yap
+            // YENİ: Eğer Normal Mod seçiliyse, oyun henüz bitmediyse ve sıra O'ya (yapay zeka) geçtiyse AI hamlesini otomatik yap
             if (m_gameMode == SelectedMode::Normal && m_currentPlayer == Cell::O && checkWinner() == Cell::Empty && !isBoardFull()) {
                 makeNormalAIMove();
             }
+
+            // İki tarafın da hamlesi bittikten sonra oyun bitti mi diye kontrol et
+            Cell winner = checkWinner();
+            if (winner != Cell::Empty || isBoardFull()) {
+                m_gameOver = true;
+                
+                // Yazıyı kimin kazandığına göre güncelle
+                if (winner == Cell::X) m_gameOverText.setString("X KAZANDI!");
+                else if (winner == Cell::O) m_gameOverText.setString("O KAZANDI!");
+                else m_gameOverText.setString("BERABERE!");
+
+                // SFML 3 kurallarına göre yazıyı ekranın tam ortasına hizala
+                sf::FloatRect textRect = m_gameOverText.getLocalBounds();
+                m_gameOverText.setOrigin({textRect.position.x + textRect.size.x / 2.0f, textRect.position.y + textRect.size.y / 2.0f});
+                m_gameOverText.setPosition({800.f / 2.0f, 100.f}); // Ekran ortası (üst kısım)
+            }
         }
     }
+
+    return BoardResult::None;
+}
+
+// Tahtayı sıfırlama fonksiyonu. Oyunu menüye atarken her şeyi ilk haline getirecek.
+void Board::reset() {
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            m_matrix[i][j] = Cell::Empty;
+        }
+    }
+    m_currentPlayer = Cell::X;
+    m_gameOver = false;
 }
 
 void Board::draw(sf::RenderWindow& window) const {
     window.draw(m_gridSprite);
+    
+    // Back butonunu çiz
+    window.draw(m_backBtn);
+
+    // Eğer oyun bittiyse yazıyı ekrana çiz
+    if (m_gameOver) {
+        window.draw(m_gameOverText);
+    }
 
     for (int row = 0; row < 3; ++row) {
         for (int col = 0; col < 3; ++col) {

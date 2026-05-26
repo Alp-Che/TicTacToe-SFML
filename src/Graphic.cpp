@@ -9,8 +9,6 @@ Graphic::Graphic() {
 
     loadTexture("o", "assets/O.png");
 
-    
-
     loadTexture("logo","assets/Logo.png");
 
     loadTexture("exit_button1","assets/Exit_1.png");
@@ -21,8 +19,6 @@ Graphic::Graphic() {
 
     loadTexture("settings_button1","assets/Settings_1.png");
     loadTexture("settings_button2","assets/Settings_2.png");
-
-
 
     loadTexture("normal_1", "assets/NormalMode_1.png");
     loadTexture("normal_2", "assets/NormalMode_2.png");
@@ -36,7 +32,12 @@ Graphic::Graphic() {
     loadTexture("playfriend_1", "assets/PlayFriend_1.png");
     loadTexture("playfriend_2", "assets/PlayFriend_2.png");
 
-    
+    // YENİ: Back butonu kaplamaları
+    loadTexture("back_1", "assets/Back_1.png");
+    loadTexture("back_2", "assets/Back_2.png");
+
+    // YENİ: Game Over yazısı için font (klasöründe font.ttf olmalı)
+    loadFont("main_font", "assets/font.ttf");
 }
 
 //grafikler doğru çekilmezse hata mesajı verdirten fonksiyon.
@@ -51,6 +52,16 @@ void Graphic::loadTexture(const std::string& name, const std::string& filename) 
     }
 }
 
+// Fontları güvenli şekilde yükleyen fonksiyon (SFML 3 için openFromFile kullanıldı)
+void Graphic::loadFont(const std::string& name, const std::string& filename) {
+    sf::Font font;
+    if (font.openFromFile(filename)) {
+        m_fonts[name] = std::move(font);
+    } else {
+        std::cerr << "Hata: " << filename << " yuklenemedi!" << std::endl;
+    }
+}
+
 const sf::Texture& Graphic::getTexture(const std::string& name) const {
     try {
         return m_textures.at(name); 
@@ -58,6 +69,17 @@ const sf::Texture& Graphic::getTexture(const std::string& name) const {
         std::cerr << "Hata: Texture bulunamadi -> " << name << std::endl;
         // Burada programı durdurabilir veya boş bir referans dönebilirsin
         static sf::Texture empty;
+        return empty;
+    }
+}
+
+// Fontu diğer sınıflara dağıtan fonksiyon
+const sf::Font& Graphic::getFont(const std::string& name) const {
+    try {
+        return m_fonts.at(name);
+    } catch (const std::out_of_range& e) {
+        std::cerr << "Hata: Font bulunamadi -> " << name << std::endl;
+        static sf::Font empty;
         return empty;
     }
 }

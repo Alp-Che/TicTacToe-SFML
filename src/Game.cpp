@@ -41,6 +41,10 @@ void Game::processEvents() {
             else if (m_currentState == GameState::ModeMenu) {
                 m_modeMenu.updateHover(mouseMoved->position);
             }
+            // Oyun içindeyken Back butonunun animasyonu için
+            else if (m_currentState == GameState::Playing) {
+                m_board.updateHover(mouseMoved->position);
+            }
         }
 
         // fare tıklanırsa
@@ -70,8 +74,7 @@ void Game::processEvents() {
                         if (result == ModeResult::Ghost) m_currentMode = SelectedMode::Ghost;
                         if (result == ModeResult::PlayFriend) m_currentMode = SelectedMode::PlayFriend;
                         
-                        
-                        // Seçtiğin modu Boarda bildiriyoruz 
+                        // Seçtiğin modu tahtaya (Board) bildiriyoruz ki yapay zeka uyanıp devreye girsin!
                         m_board.setGameMode(m_currentMode);
 
                         // Oyuna geçiş yap
@@ -80,7 +83,18 @@ void Game::processEvents() {
                 }
                 // --- OYUNDAYSAK ---
                 else if (m_currentState == GameState::Playing) {
-                    m_board.handleInput(mouseButton->position);
+                    // Oyun bittiyse (biri kazandıysa veya berabereyse), ekrana tıklandığında tahtayı sıfırla ve menüye dön
+                    if (m_board.isGameOver()) {
+                        m_board.reset();
+                        m_currentState = GameState::ModeMenu;
+                    } else {
+                        // YENİ: Oyun devam ediyorsa, tıklama sonucunu al. Geri butonuna basıldıysa menüye dön.
+                        BoardResult result = m_board.handleInput(mouseButton->position);
+                        if (result == BoardResult::Back) {
+                            m_board.reset(); // Geri çıkarken tahtayı da sıfırla
+                            m_currentState = GameState::ModeMenu;
+                        }
+                    }
                 }
             }
         }

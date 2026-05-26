@@ -2,7 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include "Graphic.hpp"
 
-
+// Game.hpp'den buraya taşıdık ki iki sınıf da birbirini tanıyabilsin
 //hangi modda kontrolü için
 enum class SelectedMode {
     None, Normal, Impossible, Ghost, PlayFriend
@@ -11,24 +11,34 @@ enum class SelectedMode {
 // Hücrelerin alabileceği 3 durumu tanımlıyoruz
 enum class Cell { Empty, X, O };
 
+// Tahta ekranındaki tıklamaların ne anlama geldiğini Game sınıfına iletmek için
+enum class BoardResult { None, Back };
+
 class Board {
 public:
     // Yapıcı fonksiyon
     Board(const Graphic& graphic);
     
-    // Tıklamayı algılayacak fonksiyon
-    void handleInput(sf::Vector2i mousePos); 
+    // Tıklamayı algılayacak fonksiyon (YENİ: Geri dönüş tipini BoardResult yaptık)
+    BoardResult handleInput(sf::Vector2i mousePos); 
+
+    // YENİ: Back butonu animasyonu için
+    void updateHover(sf::Vector2i mousePos);
     
     // Ekrana çizim yapacak fonksiyon
     void draw(sf::RenderWindow& window) const;
 
-    // YENİ EK: Oyun modunu Board'a bildirmek için eklendi
+    // YENİ: Oyun modunu Board'a bildirmek için eklendi
     void setGameMode(SelectedMode mode) { m_gameMode = mode; }
 
-    // Core Game Logic & AI Setup
+    // YENİ: Oyun kazanma mantığı ve yapay zeka fonksiyonları
     Cell checkWinner() const;
     bool isBoardFull() const;
     void makeNormalAIMove();
+
+    // YENİ: Oyun Döngüsünü tamamlamak için gereken fonksiyonlar
+    bool isGameOver() const { return m_gameOver; }
+    void reset();
 
 private:
     // Graphic sınıfına referans
@@ -40,14 +50,22 @@ private:
     sf::Sprite m_xSprite;
     sf::Sprite m_oSprite;
     
+    // YENİ: Back Butonu ve Game Over yazısı
+    sf::Sprite m_backBtn;
+    sf::Vector2f m_backPos;
+    sf::Text m_gameOverText;
+
     // Sıranın kimde olduğunu tutan değişken 
     Cell m_currentPlayer = Cell::X;
     
     // Arka plandaki 3x3 matrix
     Cell m_matrix[3][3];      
 
-    //Seçilen modu burada saklayacağız
+    // Seçilen modu burada saklayacağız
     SelectedMode m_gameMode = SelectedMode::None;
+
+    // Oyun bitti mi durumunu tutan kilit
+    bool m_gameOver = false;
 
     const float m_gridXeUzaklik = 148.f;  // Ekrandan uzaklık (X)
     const float m_gridYyeUzaklik = 148.f;  // Ekrandan uzaklık (Y)
