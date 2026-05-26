@@ -1,7 +1,8 @@
 #include "Board.hpp"
 #include <iostream>
-#include <cstdlib> // YENİ: Yapay zekanın rastgele seçim yapabilmesi için eklendi
-#include <ctime>   // YENİ: Rastgeleliği her oyunda farklı kılmak (zamana bağlamak) için eklendi
+#include <cstdlib> // Yapay zekanın rastgele seçim yapabilmesi için eklendi
+#include <ctime>   // Rastgeleliği her oyunda farklı kılmak (zamana bağlamak) için eklendi
+#include <algorithm> // Minimax algoritmasındaki std::max ve std::min hesaplamaları için
 
 // YAPICI (Constructor)
 Board::Board(const Graphic& graphic) 
@@ -9,8 +10,8 @@ Board::Board(const Graphic& graphic)
       m_gridSprite(graphic.getTexture("grid")), 
       m_xSprite(graphic.getTexture("x")),     
       m_oSprite(graphic.getTexture("o")),
-      m_backBtn(graphic.getTexture("back_1")), // YENİ: Back butonunu ilk texture ile başlat
-      m_gameOverText(graphic.getFont("main_font")) // YENİ: SFML 3 gereği yazıyı doğarken fontla başlatıyoruz
+      m_backBtn(graphic.getTexture("back_1")), // Back butonunu ilk texture ile başlat
+      m_gameOverText(graphic.getFont("main_font")) // SFML 3 gereği yazıyı doğarken fontla başlatıyoruz
 {
     // Yapay zeka için rastgele sayı üreticiyi başlat
     std::srand(static_cast<unsigned>(std::time(nullptr)));
@@ -40,12 +41,12 @@ Board::Board(const Graphic& graphic)
 
 // Herhangi bir oyuncunun kazanıp kazanmadığını kontrol eden fonksiyon
 Cell Board::checkWinner() const {
-    // YENİ: Satırları ve sütunları kontrol et
+    // Satırları ve sütunları kontrol et
     for (int i = 0; i < 3; ++i) {
         if (m_matrix[i][0] != Cell::Empty && m_matrix[i][0] == m_matrix[i][1] && m_matrix[i][1] == m_matrix[i][2]) return m_matrix[i][0];
         if (m_matrix[0][i] != Cell::Empty && m_matrix[0][i] == m_matrix[1][i] && m_matrix[1][i] == m_matrix[2][i]) return m_matrix[0][i];
     }
-    // YENİ: Çaprazları kontrol et
+    // Çaprazları kontrol et
     if (m_matrix[0][0] != Cell::Empty && m_matrix[0][0] == m_matrix[1][1] && m_matrix[1][1] == m_matrix[2][2]) return m_matrix[0][0];
     if (m_matrix[0][2] != Cell::Empty && m_matrix[0][2] == m_matrix[1][1] && m_matrix[1][1] == m_matrix[2][0]) return m_matrix[0][2];
     
@@ -66,17 +67,17 @@ bool Board::isBoardFull() const {
 void Board::makeNormalAIMove() {
     if (isBoardFull()) return;
 
-    // YENİ: Adım 1 - Eğer oyuncunun (X) kazanacağı bir hamle varsa, araya gir ve o boşluğu doldurarak engelle
+    // Adım 1 - Eğer oyuncunun (X) kazanacağı bir hamle varsa, araya gir ve o boşluğu doldurarak engelle
     for (int r = 0; r < 3; ++r) {
         for (int c = 0; c < 3; ++c) {
             if (m_matrix[r][c] == Cell::Empty) {
-                m_matrix[r][c] = Cell::X; // YENİ: X'in oraya oynadığını hayal et (simülasyon)
+                m_matrix[r][c] = Cell::X; // X'in oraya oynadığını hayal et (simülasyon)
                 if (checkWinner() == Cell::X) {
-                    m_matrix[r][c] = Cell::O; // YENİ: Eğer X kazanıyorsa, hemen O koyarak engelle!
+                    m_matrix[r][c] = Cell::O; // Eğer X kazanıyorsa, hemen O koyarak engelle!
                     m_currentPlayer = Cell::X;
                     return;
                 }
-                m_matrix[r][c] = Cell::Empty; // YENİ: Tehlike yoksa hayal etmeyi bırak, eski haline döndür
+                m_matrix[r][c] = Cell::Empty; // Tehlike yoksa hayal etmeyi bırak, eski haline döndür
             }
         }
     }
@@ -95,12 +96,80 @@ void Board::makeNormalAIMove() {
         }
     }
 
-    //  Toplanan boş yerler arasından rastgele birine hamle yap
+    // Toplanan boş yerler arasından rastgele birine hamle yap
     if (emptyCount > 0) {
         int randomIndex = std::rand() % emptyCount;
         int r = emptyCells[randomIndex].x;
         int c = emptyCells[randomIndex].y;
         m_matrix[r][c] = Cell::O;
+        m_currentPlayer = Cell::X;
+    }
+}
+
+// İmkansız Mod - Minimax Algoritmasının Beyni (Geleceği Simüle Eder)
+int Board::minimax(int depth, bool isMaximizing) {
+    Cell winner = checkWinner();
+    // Yapay zeka (O) kazanırsa +10 puan, Oyuncu (X) kazanırsa -10 puan ver.
+    // depth (derinlik) çıkararak/ekleyerek yapay zekanın en KISA sürede kazanmasını sağlıyoruz.
+    if (winner == Cell::O) return 10 - depth;
+    if (winner == Cell::X) return -10 + depth;
+    if (isBoardFull()) return 0; // Beraberlik durumu 0 puan
+
+    if (isMaximizing) {
+        int bestScore = -1000;
+        for (int r = 0; r < 3; ++r) {
+            for (int c = 0; c < 3; ++c) {
+                if (m_matrix[r][c] == Cell::Empty) {
+                    m_matrix[r][c] = Cell::O; // O hamlesini hayal et
+                    int score = minimax(depth + 1, false);
+                    m_matrix[r][c] = Cell::Empty; // Hayali geri al
+                    bestScore = std::max(score, bestScore);
+                }
+            }
+        }
+        return bestScore;
+    } else {
+        int bestScore = 1000;
+        for (int r = 0; r < 3; ++r) {
+            for (int c = 0; c < 3; ++c) {
+                if (m_matrix[r][c] == Cell::Empty) {
+                    m_matrix[r][c] = Cell::X; // X hamlesini hayal et
+                    int score = minimax(depth + 1, true);
+                    m_matrix[r][c] = Cell::Empty; // Hayali geri al
+                    bestScore = std::min(score, bestScore);
+                }
+            }
+        }
+        return bestScore;
+    }
+}
+
+// İmkansız Mod - Yapay zekanın en iyi hamleyi bulup tahtaya oynaması
+void Board::makeImpossibleAIMove() {
+    if (isBoardFull()) return;
+
+    int bestScore = -1000;
+    sf::Vector2i bestMove = {-1, -1};
+
+    // Tüm boş hücreleri tek tek dene ve minimax ile puanlarını hesapla
+    for (int r = 0; r < 3; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            if (m_matrix[r][c] == Cell::Empty) {
+                m_matrix[r][c] = Cell::O; // Hamleyi yap
+                int score = minimax(0, false); // Geleceği hesapla
+                m_matrix[r][c] = Cell::Empty; // Hamleyi geri al
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = {r, c}; // En yüksek puanlı hamleyi kaydet
+                }
+            }
+        }
+    }
+
+    // Bulunan en kusursuz hamleyi tahtaya uygula
+    if (bestMove.x != -1) {
+        m_matrix[bestMove.x][bestMove.y] = Cell::O;
         m_currentPlayer = Cell::X;
     }
 }
@@ -119,11 +188,11 @@ void Board::updateHover(sf::Vector2i mousePos) {
     }
 }
 
-// TIKLAMA MANTIĞI (YENİ: Artık BoardResult dönüyor)
+// TIKLAMA MANTIĞI (Artık BoardResult dönüyor)
 BoardResult Board::handleInput(sf::Vector2i mousePos) {
     sf::Vector2f mouseFloat(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
     
-    //: Önce Back butonuna basılmış mı diye kontrol et
+    // Önce Back butonuna basılmış mı diye kontrol et
     if (m_backBtn.getGlobalBounds().contains(mouseFloat)) {
         return BoardResult::Back;
     }
@@ -166,9 +235,13 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
 
             std::cout << "Hamle yapildi. Sira diger oyuncuda." << std::endl;
 
-            // YENİ: Eğer Normal Mod seçiliyse, oyun henüz bitmediyse ve sıra O'ya (yapay zeka) geçtiyse AI hamlesini otomatik yap
+            // Eğer Normal Mod seçiliyse AI hamlesini yap
             if (m_gameMode == SelectedMode::Normal && m_currentPlayer == Cell::O && checkWinner() == Cell::Empty && !isBoardFull()) {
                 makeNormalAIMove();
+            }
+            // Eğer İmkansız Mod seçiliyse Minimax AI hamlesini yap
+            else if (m_gameMode == SelectedMode::Impossible && m_currentPlayer == Cell::O && checkWinner() == Cell::Empty && !isBoardFull()) {
+                makeImpossibleAIMove();
             }
 
             // İki tarafın da hamlesi bittikten sonra oyun bitti mi diye kontrol et

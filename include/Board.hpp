@@ -19,24 +19,28 @@ public:
     // Yapıcı fonksiyon
     Board(const Graphic& graphic);
     
-    // Tıklamayı algılayacak fonksiyon (YENİ: Geri dönüş tipini BoardResult yaptık)
+    // Tıklamayı algılayacak fonksiyon  Geri dönüş tipini BoardResult yaptık)
     BoardResult handleInput(sf::Vector2i mousePos); 
 
-    // YENİ: Back butonu animasyonu için
+    // Back butonu animasyonu için
     void updateHover(sf::Vector2i mousePos);
     
     // Ekrana çizim yapacak fonksiyon
     void draw(sf::RenderWindow& window) const;
 
-    // YENİ: Oyun modunu Board'a bildirmek için eklendi
+    // Oyun modunu Board'a bildirmek için eklendi
     void setGameMode(SelectedMode mode) { m_gameMode = mode; }
 
-    // YENİ: Oyun kazanma mantığı ve yapay zeka fonksiyonları
+    // Oyun kazanma mantığı ve yapay zeka fonksiyonları
     Cell checkWinner() const;
     bool isBoardFull() const;
     void makeNormalAIMove();
+    
+    // İmkansız Mod (Minimax) fonksiyonları
+    void makeImpossibleAIMove();
+    int minimax(int depth, bool isMaximizing);
 
-    // YENİ: Oyun Döngüsünü tamamlamak için gereken fonksiyonlar
+    // Oyun Döngüsünü tamamlamak için gereken fonksiyonlar
     bool isGameOver() const { return m_gameOver; }
     void reset();
 
@@ -50,7 +54,7 @@ private:
     sf::Sprite m_xSprite;
     sf::Sprite m_oSprite;
     
-    // YENİ: Back Butonu ve Game Over yazısı
+    // Back Butonu ve Game Over yazısı
     sf::Sprite m_backBtn;
     sf::Vector2f m_backPos;
     sf::Text m_gameOverText;
