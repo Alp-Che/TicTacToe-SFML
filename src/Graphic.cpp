@@ -11,6 +11,9 @@ Graphic::Graphic() {
 
     loadTexture("logo","assets/Logo.png");
 
+    // Ayarlar menüsü için pikselli başlık görseli (assets klasöründe SettingsTitle.png olmalı)
+    loadTexture("settings_title", "assets/Settings_1.png");
+
     loadTexture("exit_button1","assets/Exit_1.png");
     loadTexture("exit_button2","assets/Exit_2.png");
     
@@ -32,11 +35,11 @@ Graphic::Graphic() {
     loadTexture("playfriend_1", "assets/PlayFriend_1.png");
     loadTexture("playfriend_2", "assets/PlayFriend_2.png");
 
-    // YENİ: Back butonu kaplamaları
+    // Back butonu kaplamaları
     loadTexture("back_1", "assets/Back_1.png");
     loadTexture("back_2", "assets/Back_2.png");
 
-    // YENİ: Game Over yazısı için font (klasöründe font.ttf olmalı)
+    // Game Over yazısı için font (klasöründe font.ttf olmalı)
     loadFont("main_font", "assets/font.ttf");
 }
 

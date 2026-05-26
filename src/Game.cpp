@@ -7,30 +7,33 @@ Game::Game()
       m_board(m_graphic),    // Tahtayı oluştur (Kütüphaneciyi tahtaya bağlar)
       m_menu(m_graphic),            // Menüyü başlat
       m_modeMenu(m_graphic),        // Modu başlat
+      m_settingsMenu(m_graphic),    // Ayarlar menüsünü başlat
       m_turnMenuTitle(m_graphic.getFont("main_font")),   // SFML 3 kuralları, yazıları fontla başlat
       m_playerFirstText(m_graphic.getFont("main_font")), // SFML 3 kuralları
       m_aiFirstText(m_graphic.getFont("main_font")),     // SFML 3 kuralları
+      m_currentFPS(60),             // Varsayılan FPS değeri
+      m_currentLanguage("EN"),      // Varsayılan Dil değeri EN (İngilizce) yapıldı
       m_currentState(GameState::MainMenu),
       m_currentMode(SelectedMode::None)
 {
-    // Sıra seçimi menüsü yazılarının hazırlanması 
-    m_turnMenuTitle.setString("KIM BASLASIN?");
+    // Sıra seçimi menüsü yazılarının hazırlanması (İngilizceye çevrildi)
+    m_turnMenuTitle.setString("WHO WILL START?");
     m_turnMenuTitle.setCharacterSize(50);
     m_turnMenuTitle.setFillColor(sf::Color::White);
     m_turnMenuTitle.setPosition({(800.f - m_turnMenuTitle.getGlobalBounds().size.x) / 2.f, 200.f});
 
-    m_playerFirstText.setString("1. OYUNCU (X)");
+    m_playerFirstText.setString("1. PLAYER (X)");
     m_playerFirstText.setCharacterSize(35);
     m_playerFirstText.setFillColor(sf::Color::Green);
     m_playerFirstText.setPosition({(800.f - m_playerFirstText.getGlobalBounds().size.x) / 2.f, 400.f});
 
-    m_aiFirstText.setString("2. YAPAY ZEKA (O)");
+    m_aiFirstText.setString("2. AI (O)");
     m_aiFirstText.setCharacterSize(35);
     m_aiFirstText.setFillColor(sf::Color::Red);
     m_aiFirstText.setPosition({(800.f - m_aiFirstText.getGlobalBounds().size.x) / 2.f, 500.f});
 
     //60 fps ile dosyayı çalıştır
-    m_window.setFramerateLimit(60);
+    m_window.setFramerateLimit(m_currentFPS);
 }
 
 //ANA MOTOR: Oyun açık kaldığı sürece bu döngü döner
@@ -60,6 +63,10 @@ void Game::processEvents() {
             else if (m_currentState == GameState::ModeMenu) {
                 m_modeMenu.updateHover(mouseMoved->position);
             }
+            // Ayarlar ekranındayken fare hareketini bildir
+            else if (m_currentState == GameState::SettingsMenu) {
+                m_settingsMenu.updateHover(mouseMoved->position);
+            }
             // Oyun içindeyken Back butonunun animasyonu için
             else if (m_currentState == GameState::Playing) {
                 m_board.updateHover(mouseMoved->position);
@@ -77,6 +84,10 @@ void Game::processEvents() {
                     if (result == MenuResult::Play) {
                         m_currentState = GameState::ModeMenu; // Play'e basınca mod seçimine git
                     } 
+                    // Settings butonuna basınca ayarlar ekranına git
+                    else if (result == MenuResult::Settings) {
+                        m_currentState = GameState::SettingsMenu;
+                    }
                     else if (result == MenuResult::Exit) {
                         m_window.close();
                     }
@@ -103,6 +114,22 @@ void Game::processEvents() {
                         } else {
                             m_currentState = GameState::TurnMenu; // Sıra seçme ekranına yönlendir
                         }
+                    }
+                }
+                // Ayarlar ekranında tıklama kontrolleri
+                else if (m_currentState == GameState::SettingsMenu) {
+                    SettingsResult result = m_settingsMenu.handleInput(mouseButton->position);
+                    if (result == SettingsResult::Back) {
+                        m_currentState = GameState::MainMenu; // Geri butonuna basınca ana menüye dön
+                    }
+                    else if (result == SettingsResult::ToggleFPS) {
+                        m_currentFPS = (m_currentFPS == 60) ? 30 : 60; // FPS'i değiştir
+                        m_window.setFramerateLimit(m_currentFPS);      // Motor limitini güncelle
+                        m_settingsMenu.updateTexts(m_currentFPS, m_currentLanguage);
+                    }
+                    else if (result == SettingsResult::ToggleLanguage) {
+                        m_currentLanguage = (m_currentLanguage == "TR") ? "EN" : "TR"; // Dili değiştir
+                        m_settingsMenu.updateTexts(m_currentFPS, m_currentLanguage);
                     }
                 }
                 // Sıra seçme ekranında tıklama kontrolü
@@ -155,6 +182,10 @@ void Game::render() {
     } 
     else if (m_currentState == GameState::ModeMenu) {
         m_modeMenu.draw(m_window); // Mod butonlarını ekrana basan satır
+    }
+    // Ayarlar ekranını çizdir
+    else if (m_currentState == GameState::SettingsMenu) {
+        m_settingsMenu.draw(m_window);
     }
     else if (m_currentState == GameState::TurnMenu) {
         m_window.draw(m_turnMenuTitle);

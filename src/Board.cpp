@@ -253,7 +253,7 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
                 m_currentPlayer = Cell::X;
             }
 
-            std::cout << "Hamle yapildi. Sira diger oyuncuda." << std::endl;
+            std::cout << "Move made. Next player's turn." << std::endl;
 
             // Yapay Zeka Hamleleri
             if (checkWinner() == Cell::Empty && !isBoardFull()) {
@@ -273,9 +273,10 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
             if (winner != Cell::Empty || boardFull) {
                 m_gameOver = true;
                 
-                if (winner == Cell::X) m_gameOverText.setString("X KAZANDI!");
-                else if (winner == Cell::O) m_gameOverText.setString("O KAZANDI!");
-                else m_gameOverText.setString("BERABERE!");
+                // Kazanma yazıları İngilizce yapıldı
+                if (winner == Cell::X) m_gameOverText.setString("X WINS!");
+                else if (winner == Cell::O) m_gameOverText.setString("O WINS!");
+                else m_gameOverText.setString("DRAW!");
 
                 sf::FloatRect textRect = m_gameOverText.getLocalBounds();
                 m_gameOverText.setOrigin({textRect.position.x + textRect.size.x / 2.0f, textRect.position.y + textRect.size.y / 2.0f});

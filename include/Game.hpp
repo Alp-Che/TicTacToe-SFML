@@ -4,16 +4,16 @@
 #include "Board.hpp"
 #include "Menu.hpp"
 #include "ModeMenu.hpp"
+#include "SettingsMenu.hpp" // Ayarlar menüsünü dahil ediyoruz
 
 //hangi ekranda kontrollü için
 enum class GameState {
     MainMenu,
     ModeMenu,
     TurnMenu, // Sıra seçme ekranı durumu
+    SettingsMenu, // Ayarlar ekranı durumu
     Playing
 };
-
-// NOT: SelectedMode'u buradan sildik çünkü zaten Board.hpp içinde tanımlı! Çift tanımlama hatası kalktı.
 
 class Game {
 public:
@@ -33,11 +33,16 @@ private:
     Board m_board;     
     Menu m_menu;
     ModeMenu m_modeMenu; 
+    SettingsMenu m_settingsMenu; // Ayarlar menüsü nesnesi
 
     // Sıra seçimi ekranındaki yazılar
     sf::Text m_turnMenuTitle;
     sf::Text m_playerFirstText;
     sf::Text m_aiFirstText;
+
+    // Ayar verilerini hafızada tutacak değişkenler
+    int m_currentFPS;
+    std::string m_currentLanguage;
 
     //şu an hangi menüdeyiz?
     GameState m_currentState;
