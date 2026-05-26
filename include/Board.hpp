@@ -32,6 +32,9 @@ public:
     // Oyun modunu Board'a bildirmek için eklendi
     void setGameMode(SelectedMode mode) { m_gameMode = mode; }
 
+    // Oyuna kimin başlayacağını ayarlayan fonksiyon
+    void setStartingPlayer(Cell player);
+
     // Oyun kazanma mantığı ve yapay zeka fonksiyonları
     Cell checkWinner() const;
     bool isBoardFull() const;

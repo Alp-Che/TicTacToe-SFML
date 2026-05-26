@@ -52,7 +52,7 @@ void Graphic::loadTexture(const std::string& name, const std::string& filename) 
     }
 }
 
-//git log --onelineFontları güvenli şekilde yükleyen fonksiyon (SFML 3 için openFromFile kullanıldı)
+// Fontları güvenli şekilde yükleyen fonksiyon (SFML 3 için openFromFile kullanıldı)
 void Graphic::loadFont(const std::string& name, const std::string& filename) {
     sf::Font font;
     if (font.openFromFile(filename)) {
@@ -73,7 +73,7 @@ const sf::Texture& Graphic::getTexture(const std::string& name) const {
     }
 }
 
-// YENİ: Fontu diğer sınıflara dağıtan fonksiyon
+// Fontu diğer sınıflara dağıtan fonksiyon
 const sf::Font& Graphic::getFont(const std::string& name) const {
     try {
         return m_fonts.at(name);

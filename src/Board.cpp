@@ -372,3 +372,18 @@ void Board::draw(sf::RenderWindow& window) const {
         }
     }
 }
+
+// Maça başlayacak oyuncuyu belirler, eğer yapay zekaysa ilk hamleyi tetikler
+void Board::setStartingPlayer(Cell player) {
+    m_currentPlayer = player;
+    
+    // Eğer ilk hamle yapay zekanınsa, direkt ilk hamlesini yaptırıyoruz
+    if (m_currentPlayer == Cell::O) {
+        if (m_gameMode == SelectedMode::Normal) {
+            makeNormalAIMove();
+        }
+        else if (m_gameMode == SelectedMode::Impossible) {
+            makeImpossibleAIMove();
+        }
+    }
+}

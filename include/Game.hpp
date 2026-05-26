@@ -9,8 +9,11 @@
 enum class GameState {
     MainMenu,
     ModeMenu,
+    TurnMenu, // Sıra seçme ekranı durumu
     Playing
 };
+
+// NOT: SelectedMode'u buradan sildik çünkü zaten Board.hpp içinde tanımlı! Çift tanımlama hatası kalktı.
 
 class Game {
 public:
@@ -30,6 +33,11 @@ private:
     Board m_board;     
     Menu m_menu;
     ModeMenu m_modeMenu; 
+
+    // Sıra seçimi ekranındaki yazılar
+    sf::Text m_turnMenuTitle;
+    sf::Text m_playerFirstText;
+    sf::Text m_aiFirstText;
 
     //şu an hangi menüdeyiz?
     GameState m_currentState;
