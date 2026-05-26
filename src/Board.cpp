@@ -10,8 +10,8 @@ Board::Board(const Graphic& graphic)
       m_gridSprite(graphic.getTexture("grid")), 
       m_xSprite(graphic.getTexture("x")),     
       m_oSprite(graphic.getTexture("o")),
-      m_backBtn(graphic.getTexture("back_1")), // Back butonunu ilk texture ile başlat
-      m_gameOverText(graphic.getFont("main_font")) // SFML 3 gereği yazıyı doğarken fontla başlatıyoruz
+      m_backBtn(graphic.getTexture("back_1")), 
+      m_gameOverText(graphic.getFont("main_font")) 
 {
     // Yapay zeka için rastgele sayı üreticiyi başlat
     std::srand(static_cast<unsigned>(std::time(nullptr)));
@@ -110,7 +110,6 @@ void Board::makeNormalAIMove() {
 int Board::minimax(int depth, bool isMaximizing) {
     Cell winner = checkWinner();
     // Yapay zeka (O) kazanırsa +10 puan, Oyuncu (X) kazanırsa -10 puan ver.
-    // depth (derinlik) çıkararak/ekleyerek yapay zekanın en KISA sürede kazanmasını sağlıyoruz.
     if (winner == Cell::O) return 10 - depth;
     if (winner == Cell::X) return -10 + depth;
     if (isBoardFull()) return 0; // Beraberlik durumu 0 puan
@@ -188,7 +187,7 @@ void Board::updateHover(sf::Vector2i mousePos) {
     }
 }
 
-// TIKLAMA MANTIĞI (Artık BoardResult dönüyor)
+// TIKLAMA MANTIĞI
 BoardResult Board::handleInput(sf::Vector2i mousePos) {
     sf::Vector2f mouseFloat(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
     
@@ -196,6 +195,9 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
     if (m_backBtn.getGlobalBounds().contains(mouseFloat)) {
         return BoardResult::Back;
     }
+
+    // Oyun bittiyse tıklamaları algılama
+    if (m_gameOver) return BoardResult::None;
 
     //gridde uygun yere tıklamayı ayarlamak için Farenin pozisyonundan ekran boşluğunu ve dış border'ı çıkar.
     int adjustedX = mousePos.x - static_cast<int>(m_gridXeUzaklik) - m_borderKalinlik;
@@ -215,7 +217,6 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
     int modX = adjustedX % stepSize;
     int modY = adjustedY % stepSize;
 
-    // Çizgiye tıklanırsa işlemi direkt iptal et. (Bunu eklemezsek modX ve modY boşuna hesaplanmış oluyordu)
     if (modX > m_cellSize || modY > m_cellSize) return BoardResult::None;
 
     if (col >= 0 && col < 3 && row >= 0 && row < 3) {
@@ -224,6 +225,25 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
 
             // Hamleyi matrise işle
             m_matrix[row][col] = m_currentPlayer;
+
+            // Ghost Mode Mantığı - Sırayı kuyruğa ekle ve gerekirse en eskiyi sil
+            if (m_gameMode == SelectedMode::Ghost) {
+                if (m_currentPlayer == Cell::X) {
+                    m_xMoves.push_back({row, col});
+                    if (m_xMoves.size() > 3) {
+                        sf::Vector2i oldestX = m_xMoves.front(); 
+                        m_matrix[oldestX.x][oldestX.y] = Cell::Empty; 
+                        m_xMoves.pop_front(); 
+                    }
+                } else {
+                    m_oMoves.push_back({row, col});
+                    if (m_oMoves.size() > 3) {
+                        sf::Vector2i oldestO = m_oMoves.front();
+                        m_matrix[oldestO.x][oldestO.y] = Cell::Empty;
+                        m_oMoves.pop_front();
+                    }
+                }
+            }
 
             // Sırayı değiştir
             if (m_currentPlayer == Cell::X) {
@@ -235,29 +255,31 @@ BoardResult Board::handleInput(sf::Vector2i mousePos) {
 
             std::cout << "Hamle yapildi. Sira diger oyuncuda." << std::endl;
 
-            // Eğer Normal Mod seçiliyse AI hamlesini yap
-            if (m_gameMode == SelectedMode::Normal && m_currentPlayer == Cell::O && checkWinner() == Cell::Empty && !isBoardFull()) {
-                makeNormalAIMove();
-            }
-            // Eğer İmkansız Mod seçiliyse Minimax AI hamlesini yap
-            else if (m_gameMode == SelectedMode::Impossible && m_currentPlayer == Cell::O && checkWinner() == Cell::Empty && !isBoardFull()) {
-                makeImpossibleAIMove();
+            // Yapay Zeka Hamleleri
+            if (checkWinner() == Cell::Empty && !isBoardFull()) {
+                if (m_gameMode == SelectedMode::Normal && m_currentPlayer == Cell::O) {
+                    makeNormalAIMove();
+                }
+                else if (m_gameMode == SelectedMode::Impossible && m_currentPlayer == Cell::O) {
+                    makeImpossibleAIMove();
+                }
             }
 
             // İki tarafın da hamlesi bittikten sonra oyun bitti mi diye kontrol et
             Cell winner = checkWinner();
-            if (winner != Cell::Empty || isBoardFull()) {
+            // Ghost Mode'da tahta dolmayacağı için isBoardFull kontrolüne gerek yok
+            bool boardFull = (m_gameMode == SelectedMode::Ghost) ? false : isBoardFull();
+
+            if (winner != Cell::Empty || boardFull) {
                 m_gameOver = true;
                 
-                // Yazıyı kimin kazandığına göre güncelle
                 if (winner == Cell::X) m_gameOverText.setString("X KAZANDI!");
                 else if (winner == Cell::O) m_gameOverText.setString("O KAZANDI!");
                 else m_gameOverText.setString("BERABERE!");
 
-                // SFML 3 kurallarına göre yazıyı ekranın tam ortasına hizala
                 sf::FloatRect textRect = m_gameOverText.getLocalBounds();
                 m_gameOverText.setOrigin({textRect.position.x + textRect.size.x / 2.0f, textRect.position.y + textRect.size.y / 2.0f});
-                m_gameOverText.setPosition({800.f / 2.0f, 100.f}); // Ekran ortası (üst kısım)
+                m_gameOverText.setPosition({800.f / 2.0f, 100.f}); 
             }
         }
     }
@@ -272,6 +294,10 @@ void Board::reset() {
             m_matrix[i][j] = Cell::Empty;
         }
     }
+    // Ghost Mode kuyruklarını da temizle
+    m_xMoves.clear();
+    m_oMoves.clear();
+
     m_currentPlayer = Cell::X;
     m_gameOver = false;
 }
@@ -287,6 +313,14 @@ void Board::draw(sf::RenderWindow& window) const {
         window.draw(m_gameOverText);
     }
 
+    // Ghost Mode - Silinecek en eski taşların koordinatlarını bul
+    sf::Vector2i oldestXPos = {-1, -1};
+    sf::Vector2i oldestOPos = {-1, -1};
+    if (m_gameMode == SelectedMode::Ghost) {
+        if (m_xMoves.size() == 3) oldestXPos = m_xMoves.front();
+        if (m_oMoves.size() == 3) oldestOPos = m_oMoves.front();
+    }
+
     for (int row = 0; row < 3; ++row) {
         for (int col = 0; col < 3; ++col) {
             
@@ -299,6 +333,13 @@ void Board::draw(sf::RenderWindow& window) const {
                 if (m_matrix[row][col] == Cell::X) {
                     sf::Sprite tempX = m_xSprite; 
                     
+                    // Ghost Mode Saydamlaştırma Mantığı
+                    if (m_gameMode == SelectedMode::Ghost && row == oldestXPos.x && col == oldestXPos.y) {
+                        tempX.setColor(sf::Color(255, 255, 255, 128)); // %50 saydamlık (Alpha = 128)
+                    } else {
+                        tempX.setColor(sf::Color(255, 255, 255, 255)); // Tam görünür
+                    }
+
                     float imgWidth = tempX.getGlobalBounds().size.x;
                     float imgHeight = tempX.getGlobalBounds().size.y;
                     
@@ -310,7 +351,14 @@ void Board::draw(sf::RenderWindow& window) const {
                 } 
                 else if (m_matrix[row][col] == Cell::O) {
                     sf::Sprite tempO = m_oSprite; 
-                    
+
+                    // Ghost Mode Saydamlaştırma Mantığı (O taşı için)
+                    if (m_gameMode == SelectedMode::Ghost && row == oldestOPos.x && col == oldestOPos.y) {
+                        tempO.setColor(sf::Color(255, 255, 255, 128)); // %50 saydamlık
+                    } else {
+                        tempO.setColor(sf::Color(255, 255, 255, 255)); // Tam görünür
+                    }
+
                     float imgWidth = tempO.getGlobalBounds().size.x;
                     float imgHeight = tempO.getGlobalBounds().size.y;
                     

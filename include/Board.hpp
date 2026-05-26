@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "Graphic.hpp"
+#include <deque> // Taşların konulma sırasını tutmak için eklendi
 
 // Game.hpp'den buraya taşıdık ki iki sınıf da birbirini tanıyabilsin
 //hangi modda kontrolü için
@@ -19,7 +20,7 @@ public:
     // Yapıcı fonksiyon
     Board(const Graphic& graphic);
     
-    // Tıklamayı algılayacak fonksiyon  Geri dönüş tipini BoardResult yaptık)
+    // Tıklamayı algılayacak fonksiyon
     BoardResult handleInput(sf::Vector2i mousePos); 
 
     // Back butonu animasyonu için
@@ -64,6 +65,10 @@ private:
     
     // Arka plandaki 3x3 matrix
     Cell m_matrix[3][3];      
+
+    // Ghost Mode için taşların koordinat sırasını tutan kuyruklar
+    std::deque<sf::Vector2i> m_xMoves;
+    std::deque<sf::Vector2i> m_oMoves;
 
     // Seçilen modu burada saklayacağız
     SelectedMode m_gameMode = SelectedMode::None;
